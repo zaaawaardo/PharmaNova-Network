@@ -1,7 +1,7 @@
 ! ===========================================================================
 ! G04-R-RD — R&D building router (Cisco 2911, no serial link)
 ! Owner : R&D member / completed for the master by Mohamed Abd Elhak
-! Source: addressing/interface-table.md §3
+! Source: done.md §4.2
 !
 ! Two transit links (to ADM and PROD), three LAN sub-interfaces, OSPF MD5.
 ! ===========================================================================

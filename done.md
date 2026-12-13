@@ -449,6 +449,9 @@ each building is a tree, the triangle is routed, so no loop exists between build
 
 ## 6. Configuration files in this repository
 
+Every block below is a template: secrets stay as placeholders. How to render and paste them is in
+`configurations/README.md`; the rationale for each protocol is in §3–§5.
+
 | File | Contents |
 |---|---|
 | `configurations/R-ADM.txt` | full R-ADM CLI (identity, ACL 10, 4 sub-interfaces, triangle, OSPF MD5, NTP/SNMP/Syslog) |
@@ -1024,13 +1027,20 @@ with the key visible; quoting a screenshot that was not re-run.
 
 ## 14. File map of this repository
 
-Every `.md` file that used to sit in the tree was merged into this one and deleted, so the
-repository is now: **one document (`done.md`), the configuration sources, the diagrams, the plan
-and the master `.pkt`.**
+Every detailed document that used to sit in the tree was merged into `done.md` and deleted. What
+remains is **one engineering record (`done.md`), one orientation file (`explain.md`), a short
+`README.md` per folder, the configuration sources, the diagrams, the plan and the master `.pkt`.**
 
 | Path | Contents |
 |---|---|
 | `done.md` | this file — design, addressing, configurations, live build, report, video, checklist |
+| `explain.md` | whole-project explanation, architecture, working-directory map |
+| `configurations/README.md` | folder purpose, placeholders, render → paste workflow |
+| `diagrams/README.md` | what each drawing shows, regenerate commands |
+| `packet-tracer/README.md` | how to open the master, what is not persisted, plan and backups |
+| `screenshots/README.md` | naming and capture rules for V1–V6 and P1–P3 |
+| `tools/README.md` | what the scripts read and write |
+| `packet-tracer/backups/README.md` | dated-copy convention and restore procedure |
 | `Subject14_Brief.pdf` | the brief, untouched |
 | `configurations/*.txt` | paste-ready CLI per device (placeholders, no secrets) |
 | `diagrams/physical.{dot,png}` | physical topology (source + PNG) |
@@ -1039,8 +1049,8 @@ and the master `.pkt`.**
 | `packet-tracer/G04_Subject14.pkt` | **the master file** (37 devices, 37 links) |
 | `packet-tracer/generated/` | rendered configs with real secrets (git-ignored) |
 | `packet-tracer/backups/` | dated copies of the master |
-| `screenshots/` | the four proofs (manual capture, §11.1) |
-| `G04_Subject14_Administration_Mohamed-Abdelhak.pdf` | the earlier printed part guide |
+| `screenshots/` | the proofs (manual capture, §11.1) — still empty |
+| `G04_Subject14_Administration_Mohamed-Abdelhak.pdf` | the earlier printed part guide (untracked) |
 | `tools/render-configs.sh` | secret substitution |
 
 ### 14.1 Secrets

@@ -1,7 +1,7 @@
 ! ===========================================================================
 ! G04-R-PROD — Production building router (Cisco 2911 + HWIC-2T)
 ! Owner : Production member / completed for the master by Mohamed Abd Elhak
-! Source: addressing/interface-table.md §4
+! Source: done.md §4.3
 !
 ! Terminates the triangle AND the warehouse serial link: three OSPF
 ! adjacencies (V4 expects 3 FULL entries on this router). DCE end.

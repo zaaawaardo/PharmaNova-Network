@@ -263,6 +263,7 @@ PharmaNova-Network/
 ├── .gitignore                   ← secrets, rendered configs, generated PDFs, PT noise
 │
 ├── configurations/              ← source of truth for CLI, secrets as <PLACEHOLDERS>
+│   ├── README.md                ← what the folder is, placeholders, render → paste workflow
 │   ├── R-ADM.txt                ← campus edge + NTP reference + 4 sub-interfaces + ACL 10
 │   ├── R-RD.txt                 ← R&D router
 │   ├── R-PROD.txt               ← Production router (triangle + serial DCE + PPP/CHAP)
@@ -274,19 +275,24 @@ PharmaNova-Network/
 │   └── switches-ENT.txt         ← SW-ENT1…ENT5
 │
 ├── diagrams/                    ← Graphviz source is the truth, PNG is generated
+│   ├── README.md                ← what each drawing shows, regenerate commands
 │   ├── physical.dot / .png      ← devices, models, modules, interfaces, cable types
 │   └── logical.dot  / .png      ← VLANs, subnets, gateways, OSPF domain, edge route
 │
 ├── packet-tracer/
+│   ├── README.md                ← how to open the master, what is not persisted, plan/backups
 │   ├── G04_Subject14.pkt        ← THE MASTER: 37 devices, 37 links, configured and saved
 │   ├── plan.json                ← device/module/link plan used for the live deploy
 │   ├── backups/                 ← dated copies of the master before any edit
+│   │   └── README.md            ← naming and restore procedure
 │   └── generated/               ← GIT-IGNORED: rendered configs with REAL secrets
 │       ├── R-ADM.txt … ISP.txt
 │       └── cmds/*.json          ← per-device command arrays served to pt_cli
 │
 ├── screenshots/                 ← V1–V6 / P1–P3 proofs (manual capture, still empty)
+│   └── README.md                ← naming, the capture rule, what to capture where
 ├── tools/
+│   ├── README.md                ← what each script reads and writes
 │   └── render-configs.sh        ← .secrets.local → packet-tracer/generated/
 └── G04_Subject14_Administration_Mohamed-Abdelhak.pdf
                                  ← earlier printed part guide, generated, NOT tracked
@@ -317,6 +323,7 @@ packet-tracer/G04_Subject14.pkt  ──►  screenshots/  ──►  report + vi
 |---|---|---|---|
 | `done.md` | yes | the full record: decisions, tables, configs, build log, verification, report material | update it when a measured fact changes |
 | `explain.md` | yes | orientation for a cold reader + this map | keep it free of secrets and measurements it cannot back |
+| `*/README.md` | yes | what each folder contains and how to use it — one per folder | keep it in sync when a file is added, renamed or deleted |
 | `configurations/` | yes | retyping a device from scratch, reviewable in git | placeholders only — no secret ever |
 | `packet-tracer/generated/` | **no** | paste-ready copies with the real secrets | regenerated, never edited by hand |
 | `packet-tracer/G04_Subject14.pkt` | yes (binary) | the deliverable | save under a **distinct name**; never open the old empty `project.pkt` |
@@ -405,6 +412,11 @@ The engineering is done; the graded evidence is not. That is the honest state of
 |---|---|
 | `explain.md` | what the project is, how it works, where everything lives |
 | `done.md` | the measured record: decisions D1–D12, VLSM tables, interface table, port map, configs, servers, build log, verification, report page, video script, checklist |
+| `configurations/README.md` | how to use the CLI templates, the placeholders, the render step |
+| `diagrams/README.md` | what each drawing shows, how to regenerate it |
+| `packet-tracer/README.md` | how to open the master, what is not persisted, plan and backups |
+| `screenshots/README.md` | naming and capture rules for V1–V6 and P1–P3 |
+| `tools/README.md` | what the scripts read and write, verification |
 | `Subject14_Brief.pdf` | the assignment itself |
 | `configurations/*.txt` | the exact CLI per device, with secret placeholders |
 | `diagrams/physical.png` | devices, modules, interfaces, cables, addresses |

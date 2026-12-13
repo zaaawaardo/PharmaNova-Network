@@ -1,7 +1,7 @@
 ! ===========================================================================
 ! G04-R-ENT — Réghaïa warehouse router (Cisco 2911 + HWIC-2T)
 ! Owner : Warehouse member / completed for the master by Mohamed Abd Elhak
-! Source: addressing/interface-table.md §5
+! Source: done.md §4.4
 !
 ! Stub site: one serial link to Production (DTE end), no second path.
 ! ===========================================================================

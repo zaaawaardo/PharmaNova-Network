@@ -2,7 +2,7 @@
 ! G04 · Subject 14 · PharmaNova — ADMINISTRATION
 ! Device : G04-R-ADM   (Cisco 2911, HWIC-2T in slot 0 -> Serial0/0/0)
 ! Owner  : Mohamed Abd Elhak
-! Source : addressing/interface-table.md section 2
+! Source : done.md section 4.1
 !
 ! HOW TO USE
 !   1. ./tools/render-configs.sh

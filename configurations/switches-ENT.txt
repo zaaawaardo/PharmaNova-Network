@@ -1,6 +1,6 @@
 ! ===========================================================================
 ! G04-SW-ENT1 … ENT5 — ENT building access layer (5 × Cisco 2960-24TT)
-! Source: addressing/interface-table.md §8 pattern, addressing/ip-addressing.md §1
+! Source: done.md §5 (port pattern) and §2 (addressing)
 ! Management SVIs: 172.27.11.98 – 172.27.11.102 /28, gateway 172.27.11.65
 ! ===========================================================================
 
