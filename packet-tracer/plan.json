@@ -1,0 +1,635 @@
+{
+ "name": "G04-Subject14-PharmaNova",
+ "devices": [
+  {
+   "name": "G04-ISP",
+   "model": "2911",
+   "category": "router",
+   "role": "edge_router",
+   "x": 45,
+   "y": 60,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-NTP-EXT",
+   "model": "Server-PT",
+   "category": "server",
+   "role": "server_host",
+   "x": 45,
+   "y": 185,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-R-ADM",
+   "model": "2911",
+   "category": "router",
+   "role": "edge_router",
+   "x": 180,
+   "y": 60,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-R-RD",
+   "model": "2911",
+   "category": "router",
+   "role": "branch_router",
+   "x": 560,
+   "y": 115,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-R-PROD",
+   "model": "2911",
+   "category": "router",
+   "role": "branch_router",
+   "x": 940,
+   "y": 60,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-R-ENT",
+   "model": "2911",
+   "category": "router",
+   "role": "branch_router",
+   "x": 1320,
+   "y": 115,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ADM1",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 180,
+   "y": 200,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ADM2",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 180,
+   "y": 300,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ADM3",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 180,
+   "y": 400,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ADM4",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 180,
+   "y": 500,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ADM5",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 180,
+   "y": 600,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-RD1",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 560,
+   "y": 200,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-RD2",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 560,
+   "y": 300,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-RD3",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 560,
+   "y": 400,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-RD4",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 560,
+   "y": 500,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-RD5",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 560,
+   "y": 600,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-PROD1",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 940,
+   "y": 200,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-PROD2",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 940,
+   "y": 300,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-PROD3",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 940,
+   "y": 400,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-PROD4",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 940,
+   "y": 500,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-PROD5",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 940,
+   "y": 600,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ENT1",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "distribution_switch",
+   "x": 1320,
+   "y": 200,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ENT2",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 1320,
+   "y": 300,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ENT3",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 1320,
+   "y": 400,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ENT4",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 1320,
+   "y": 500,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SW-ENT5",
+   "model": "2960-24TT",
+   "category": "switch",
+   "role": "access_switch",
+   "x": 1320,
+   "y": 600,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SRV-INFRA",
+   "model": "Server-PT",
+   "category": "server",
+   "role": "server_host",
+   "x": 330,
+   "y": 500,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-SRV-GEST",
+   "model": "Server-PT",
+   "category": "server",
+   "role": "server_host",
+   "x": 420,
+   "y": 500,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-ADM10",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 330,
+   "y": 300,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-QA20",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 330,
+   "y": 400,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-IT",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 330,
+   "y": 600,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-RD30",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 710,
+   "y": 300,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-INSTR40",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 710,
+   "y": 400,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-SENS60",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1090,
+   "y": 300,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-SUP50",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1090,
+   "y": 400,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-WH70",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1470,
+   "y": 300,
+   "interfaces": {}
+  },
+  {
+   "name": "G04-PC-SCAN80",
+   "model": "PC-PT",
+   "category": "pc",
+   "role": "end_host",
+   "x": 1470,
+   "y": 400,
+   "interfaces": {}
+  }
+ ],
+ "modules": [
+  {
+   "device": "G04-R-ADM",
+   "slot": "0/0",
+   "module": "HWIC-2T"
+  },
+  {
+   "device": "G04-R-PROD",
+   "slot": "0/0",
+   "module": "HWIC-2T"
+  },
+  {
+   "device": "G04-R-ENT",
+   "slot": "0/0",
+   "module": "HWIC-2T"
+  },
+  {
+   "device": "G04-ISP",
+   "slot": "0/0",
+   "module": "HWIC-2T"
+  }
+ ],
+ "links": [
+  {
+   "device_a": "G04-R-ADM",
+   "port_a": "GigabitEthernet0/0",
+   "device_b": "G04-SW-ADM1",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-R-ADM",
+   "port_a": "GigabitEthernet0/1",
+   "device_b": "G04-R-RD",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-R-ADM",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "G04-R-PROD",
+   "port_b": "GigabitEthernet0/2",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-R-RD",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "G04-R-PROD",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-R-PROD",
+   "port_a": "Serial0/0/0",
+   "device_b": "G04-R-ENT",
+   "port_b": "Serial0/0/0",
+   "cable": "serial"
+  },
+  {
+   "device_a": "G04-R-ADM",
+   "port_a": "Serial0/0/0",
+   "device_b": "G04-ISP",
+   "port_b": "Serial0/0/0",
+   "cable": "serial"
+  },
+  {
+   "device_a": "G04-ISP",
+   "port_a": "GigabitEthernet0/0",
+   "device_b": "G04-NTP-EXT",
+   "port_b": "FastEthernet0",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-R-RD",
+   "port_a": "GigabitEthernet0/0",
+   "device_b": "G04-SW-RD1",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-R-PROD",
+   "port_a": "GigabitEthernet0/0",
+   "device_b": "G04-SW-PROD1",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-R-ENT",
+   "port_a": "GigabitEthernet0/0",
+   "device_b": "G04-SW-ENT1",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-ADM1",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "G04-SW-ADM2",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-ADM1",
+   "port_a": "FastEthernet0/22",
+   "device_b": "G04-SW-ADM5",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-ADM1",
+   "port_a": "FastEthernet0/23",
+   "device_b": "G04-SW-ADM3",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-ADM1",
+   "port_a": "FastEthernet0/24",
+   "device_b": "G04-SW-ADM4",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-RD1",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "G04-SW-RD2",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-RD1",
+   "port_a": "FastEthernet0/22",
+   "device_b": "G04-SW-RD5",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-RD1",
+   "port_a": "FastEthernet0/23",
+   "device_b": "G04-SW-RD3",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-RD1",
+   "port_a": "FastEthernet0/24",
+   "device_b": "G04-SW-RD4",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-PROD1",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "G04-SW-PROD2",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-PROD1",
+   "port_a": "FastEthernet0/22",
+   "device_b": "G04-SW-PROD5",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-PROD1",
+   "port_a": "FastEthernet0/23",
+   "device_b": "G04-SW-PROD3",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-PROD1",
+   "port_a": "FastEthernet0/24",
+   "device_b": "G04-SW-PROD4",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-ENT1",
+   "port_a": "GigabitEthernet0/2",
+   "device_b": "G04-SW-ENT2",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-ENT1",
+   "port_a": "FastEthernet0/22",
+   "device_b": "G04-SW-ENT5",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-ENT1",
+   "port_a": "FastEthernet0/23",
+   "device_b": "G04-SW-ENT3",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-ENT1",
+   "port_a": "FastEthernet0/24",
+   "device_b": "G04-SW-ENT4",
+   "port_b": "GigabitEthernet0/1",
+   "cable": "cross"
+  },
+  {
+   "device_a": "G04-SW-ADM2",
+   "port_a": "FastEthernet0/1",
+   "device_b": "G04-PC-ADM10",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-ADM3",
+   "port_a": "FastEthernet0/21",
+   "device_b": "G04-PC-QA20",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-ADM4",
+   "port_a": "FastEthernet0/15",
+   "device_b": "G04-SRV-INFRA",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-ADM4",
+   "port_a": "FastEthernet0/16",
+   "device_b": "G04-SRV-GEST",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-ADM5",
+   "port_a": "FastEthernet0/1",
+   "device_b": "G04-PC-IT",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-RD2",
+   "port_a": "FastEthernet0/1",
+   "device_b": "G04-PC-RD30",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-RD3",
+   "port_a": "FastEthernet0/21",
+   "device_b": "G04-PC-INSTR40",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-PROD2",
+   "port_a": "FastEthernet0/1",
+   "device_b": "G04-PC-SENS60",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-PROD3",
+   "port_a": "FastEthernet0/21",
+   "device_b": "G04-PC-SUP50",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-ENT4",
+   "port_a": "FastEthernet0/1",
+   "device_b": "G04-PC-WH70",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  },
+  {
+   "device_a": "G04-SW-ENT3",
+   "port_a": "FastEthernet0/1",
+   "device_b": "G04-PC-SCAN80",
+   "port_b": "FastEthernet0",
+   "cable": "straight"
+  }
+ ],
+ "dhcp_pools": [],
+ "static_routes": [],
+ "ospf_configs": [],
+ "rip_configs": [],
+ "eigrp_configs": [],
+ "vlans": [],
+ "access_ports": [],
+ "trunks": [],
+ "subinterfaces": [],
+ "validations": [],
+ "dual_stack": false,
+ "extra_cli": {},
+ "errors": [],
+ "warnings": []
+}

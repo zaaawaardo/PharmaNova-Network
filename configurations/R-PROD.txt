@@ -1,71 +1,124 @@
 ! ===========================================================================
-! G04-R-PROD — Production building router (three links: DR of the campus)
-! INTERFACE CONTRACT — not a finished configuration
-! Owner: Production member (not Mohamed). Do not paste as-is.
+! G04-R-PROD — Production building router (Cisco 2911 + HWIC-2T)
+! Owner : Production member / completed for the master by Mohamed Abd Elhak
+! Source: addressing/interface-table.md §4
 !
-! This router terminates the triangle AND the warehouse serial link, so it
-! must hold three OSPF adjacencies (V4 expects 3 FULL entries here).
+! Terminates the triangle AND the warehouse serial link: three OSPF
+! adjacencies (V4 expects 3 FULL entries on this router). DCE end.
 ! ===========================================================================
+enable
+configure terminal
 
+! --- identity --------------------------------------------------------------
 hostname G04-R-PROD
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
 
-! --- trunk to the production switches ---------------------------------------
+! --- CHAP peer for the warehouse serial link -------------------------------
+username G04-R-ENT password <CHAP>
+
+! --- management access list: own /28 + Administration /27 ------------------
+access-list 10 permit 172.27.10.96 0.0.0.15
+access-list 10 permit 172.27.8.96 0.0.0.31
+
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! --- LAN: 802.1Q sub-interfaces -------------------------------------------
 interface GigabitEthernet0/0
  description Trunk to G04-SW-PROD1 G0/1
  no shutdown
+exit
+
 interface GigabitEthernet0/0.60
  description VLAN 60 - Clean-room sensors 172.27.10.0/26
  encapsulation dot1Q 60
  ip address 172.27.10.1 255.255.255.192
  ip helper-address 172.27.8.130
+exit
+
 interface GigabitEthernet0/0.50
  description VLAN 50 - Production supervision 172.27.10.64/27
  encapsulation dot1Q 50
  ip address 172.27.10.65 255.255.255.224
  ip helper-address 172.27.8.130
+exit
+
 interface GigabitEthernet0/0.99
  description VLAN 99 local - management 172.27.10.96/28
  encapsulation dot1Q 99
  ip address 172.27.10.97 255.255.255.240
+exit
 
-! --- triangle ---------------------------------------------------------------
+! --- campus triangle -------------------------------------------------------
 interface GigabitEthernet0/1
  description To G04-R-RD G0/2 - 172.27.11.132/30
  ip address 172.27.11.134 255.255.255.252
  ip ospf message-digest-key 1 md5 <KEY>
+ ip ospf network point-to-point
  no shutdown
+exit
+
 interface GigabitEthernet0/2
  description To G04-R-ADM G0/2 - 172.27.11.136/30
  ip address 172.27.11.137 255.255.255.252
  ip ospf message-digest-key 1 md5 <KEY>
+ ip ospf network point-to-point
  no shutdown
+exit
 
-! --- warehouse serial link: PPP with CHAP, DCE end (HWIC-2T in slot 0) -----
+! --- warehouse serial link: PPP + CHAP, this end is the clock --------------
 interface Serial0/0/0
  description To G04-R-ENT S0/0/0 - 172.27.11.140/30
  ip address 172.27.11.141 255.255.255.252
  encapsulation ppp
  clock rate 64000
  ppp authentication chap
+ ip ospf message-digest-key 1 md5 <KEY>
+ ip ospf network point-to-point
  no cdp enable
  no shutdown
-username G04-R-ENT password <CHAP>
-! NOTE: the CHAP secret is NOT the OSPF key. Owner stores it in .secrets.local
-!       as CHAP and sends it privately to the warehouse member.
+exit
 
-! --- what the owner must add -----------------------------------------------
-! router ospf 1
-!  router-id 3.3.3.3
-!  area 0 authentication message-digest
-!  network 172.27.10.0 0.0.0.255 area 0
-!  network 172.27.11.132 0.0.0.3 area 0
-!  network 172.27.11.136 0.0.0.3 area 0
-!  network 172.27.11.140 0.0.0.3 area 0
-!  passive-interface <each LAN sub-interface>
-! access-list 10 permit 172.27.10.96 0.0.0.15
-! access-list 10 permit 172.27.8.96 0.0.0.31
-! ntp server 172.27.8.97 / ntp server 172.27.8.131
-! snmp-server community <RO> RO
-! logging 172.27.8.131 / logging trap informational
-! service timestamps log datetime msec
+! --- OSPF 1, area 0, MD5 --------------------------------------------------
+router ospf 1
+ router-id 3.3.3.3
+ area 0 authentication message-digest
+ network 172.27.10.0 0.0.0.255 area 0
+ network 172.27.11.132 0.0.0.3 area 0
+ network 172.27.11.136 0.0.0.3 area 0
+ network 172.27.11.140 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0.60
+ passive-interface GigabitEthernet0/0.50
+ passive-interface GigabitEthernet0/0.99
+exit
+
+! --- time, monitoring, logging --------------------------------------------
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+
+end
+copy running-config startup-config
+
+! ===========================================================================
+! VERIFY
+!   show ip ospf neighbor        3 FULL (R-ADM, R-RD, R-ENT)
+!   show interfaces S0/0/0       up up, Encapsulation PPP, LCP Open
+!   show ntp status              synchronized, stratum 3
 ! ===========================================================================

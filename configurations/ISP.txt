@@ -12,6 +12,7 @@ configure terminal
 
 hostname G04-ISP
 no ip domain-lookup
+ip domain-name provider.local
 enable secret <ENABLE>
 service password-encryption
 username admin privilege 15 secret <ADMIN>

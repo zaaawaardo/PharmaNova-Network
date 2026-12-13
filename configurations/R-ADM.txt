@@ -90,6 +90,7 @@ interface GigabitEthernet0/1
  description To G04-R-RD G0/1 - 172.27.11.128/30
  ip address 172.27.11.129 255.255.255.252
  ip ospf message-digest-key 1 md5 <KEY>
+ ip ospf network point-to-point
  no shutdown
 exit
 
@@ -97,6 +98,7 @@ interface GigabitEthernet0/2
  description To G04-R-PROD G0/2 - 172.27.11.136/30
  ip address 172.27.11.138 255.255.255.252
  ip ospf message-digest-key 1 md5 <KEY>
+ ip ospf network point-to-point
  no shutdown
 exit
 
@@ -136,7 +138,6 @@ exit
 ntp server 198.51.100.123
 snmp-server community <RO> RO
 logging 172.27.8.131
-logging trap informational
 
 ! ---------------------------------------------------------------------------
 ! 8. Save

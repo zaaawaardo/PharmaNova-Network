@@ -1,0 +1,344 @@
+! ===========================================================================
+! G04-SW-PROD1 … PROD5 — PROD building access layer (5 × Cisco 2960-24TT)
+! Source: addressing/interface-table.md §8 pattern, addressing/ip-addressing.md §1
+! Management SVIs: 172.27.10.98 – 172.27.10.102 /28, gateway 172.27.10.97
+! ===========================================================================
+
+! ###########################################################################
+! ## G04-SW-PROD1 — distribution, SVI 172.27.10.98
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-PROD1
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 60
+ name CLEANROOM
+vlan 50
+ name PROD-SUP
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-R-PROD G0/0
+ switchport mode trunk
+exit
+interface GigabitEthernet0/2
+ description Trunk to G04-SW-PROD2 G0/1
+ switchport mode trunk
+exit
+interface FastEthernet0/22
+ description Trunk to G04-SW-PROD5 G0/1
+ switchport mode trunk
+exit
+interface FastEthernet0/23
+ description Trunk to G04-SW-PROD3 G0/1
+ switchport mode trunk
+exit
+interface FastEthernet0/24
+ description Trunk to G04-SW-PROD4 G0/1
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-21
+ description Unused - growth reserve
+ switchport mode access
+ shutdown
+exit
+
+interface Vlan99
+ description Management SVI 172.27.10.98/28
+ ip address 172.27.10.98 255.255.255.240
+ no shutdown
+exit
+ip default-gateway 172.27.10.97
+
+access-list 10 permit 172.27.10.96 0.0.0.15
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+end
+copy running-config startup-config
+
+! ###########################################################################
+! ## G04-SW-PROD2 — access, SVI 172.27.10.99
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-PROD2
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 60
+ name CLEANROOM
+vlan 50
+ name PROD-SUP
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-SW-PROD1 G0/2
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-24
+ description Site hosts - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+ no cdp enable
+exit
+
+interface Vlan99
+ description Management SVI 172.27.10.99/28
+ ip address 172.27.10.99 255.255.255.240
+ no shutdown
+exit
+ip default-gateway 172.27.10.97
+
+access-list 10 permit 172.27.10.96 0.0.0.15
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+end
+copy running-config startup-config
+
+! ###########################################################################
+! ## G04-SW-PROD3 — access, SVI 172.27.10.100
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-PROD3
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 60
+ name CLEANROOM
+vlan 50
+ name PROD-SUP
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-SW-PROD1 Fa0/23
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-20
+ description Site hosts - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+ no cdp enable
+exit
+interface range FastEthernet0/21-24
+ description Secondary hosts - VLAN 50
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ no cdp enable
+exit
+
+interface Vlan99
+ description Management SVI 172.27.10.100/28
+ ip address 172.27.10.100 255.255.255.240
+ no shutdown
+exit
+ip default-gateway 172.27.10.97
+
+access-list 10 permit 172.27.10.96 0.0.0.15
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+end
+copy running-config startup-config
+
+! ###########################################################################
+! ## G04-SW-PROD4 — access, SVI 172.27.10.101
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-PROD4
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 60
+ name CLEANROOM
+vlan 50
+ name PROD-SUP
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-SW-PROD1 Fa0/24
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-24
+ description Secondary hosts - VLAN 50
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ no cdp enable
+exit
+
+interface Vlan99
+ description Management SVI 172.27.10.101/28
+ ip address 172.27.10.101 255.255.255.240
+ no shutdown
+exit
+ip default-gateway 172.27.10.97
+
+access-list 10 permit 172.27.10.96 0.0.0.15
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+end
+copy running-config startup-config
+
+! ###########################################################################
+! ## G04-SW-PROD5 — access, SVI 172.27.10.102
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-PROD5
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 60
+ name CLEANROOM
+vlan 50
+ name PROD-SUP
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-SW-PROD1 Fa0/22
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-24
+ description Site hosts - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+ no cdp enable
+exit
+
+interface Vlan99
+ description Management SVI 172.27.10.102/28
+ ip address 172.27.10.102 255.255.255.240
+ no shutdown
+exit
+ip default-gateway 172.27.10.97
+
+access-list 10 permit 172.27.10.96 0.0.0.15
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+end
+copy running-config startup-config
+
+! ===========================================================================
+! VERIFY
+!   show vlan brief           VLANs active, access ports in the right VLAN
+!   show interfaces trunk     G0/1 and the four distribution trunks
+!   show ip interface brief   Vlan99 up/up with its management address
+!   show ntp status           synchronized, stratum 3
+! ===========================================================================

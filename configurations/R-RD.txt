@@ -1,60 +1,107 @@
 ! ===========================================================================
-! G04-R-RD — R&D building router
-! INTERFACE CONTRACT — not a finished configuration
-! Owner: R&D member (not Mohamed). Do not paste as-is.
+! G04-R-RD — R&D building router (Cisco 2911, no serial link)
+! Owner : R&D member / completed for the master by Mohamed Abd Elhak
+! Source: addressing/interface-table.md §3
 !
-! The merge fixes the addresses below so the master stays consistent with
-! addressing/interface-table.md. The owner supplies everything else:
-! hostname/banner/secrets, OSPF block, DHCP relay, NTP, SNMP, Syslog, CDP
-! policy, SSH, and copy run start.
+! Two transit links (to ADM and PROD), three LAN sub-interfaces, OSPF MD5.
 ! ===========================================================================
+enable
+configure terminal
 
+! --- identity --------------------------------------------------------------
 hostname G04-R-RD
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
 
-! --- trunk to the R&D switches ---------------------------------------------
+! --- management access list: own /28 + Administration /27 ------------------
+access-list 10 permit 172.27.9.96 0.0.0.15
+access-list 10 permit 172.27.8.96 0.0.0.31
+
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! --- LAN: 802.1Q sub-interfaces -------------------------------------------
 interface GigabitEthernet0/0
  description Trunk to G04-SW-RD1 G0/1
  no shutdown
+exit
+
 interface GigabitEthernet0/0.30
  description VLAN 30 - R&D labs 172.27.9.0/26
  encapsulation dot1Q 30
  ip address 172.27.9.1 255.255.255.192
  ip helper-address 172.27.8.130
+exit
+
 interface GigabitEthernet0/0.40
  description VLAN 40 - Analytical instruments 172.27.9.64/27
  encapsulation dot1Q 40
  ip address 172.27.9.65 255.255.255.224
  ip helper-address 172.27.8.130
+exit
+
 interface GigabitEthernet0/0.99
  description VLAN 99 local - management 172.27.9.96/28
  encapsulation dot1Q 99
  ip address 172.27.9.97 255.255.255.240
+exit
 
-! --- triangle ---------------------------------------------------------------
+! --- campus triangle -------------------------------------------------------
 interface GigabitEthernet0/1
  description To G04-R-ADM G0/1 - 172.27.11.128/30
  ip address 172.27.11.130 255.255.255.252
  ip ospf message-digest-key 1 md5 <KEY>
+ ip ospf network point-to-point
  no shutdown
+exit
+
 interface GigabitEthernet0/2
  description To G04-R-PROD G0/1 - 172.27.11.132/30
  ip address 172.27.11.133 255.255.255.252
  ip ospf message-digest-key 1 md5 <KEY>
+ ip ospf network point-to-point
  no shutdown
+exit
 
-! --- what the owner must add -----------------------------------------------
-! router ospf 1
-!  router-id 2.2.2.2
-!  area 0 authentication message-digest
-!  network 172.27.9.0 0.0.0.255 area 0
-!  network 172.27.11.128 0.0.0.3 area 0
-!  network 172.27.11.132 0.0.0.3 area 0
-!  passive-interface <each LAN sub-interface>
-! access-list 10 permit 172.27.9.96 0.0.0.15   (own management /28)
-! access-list 10 permit 172.27.8.96 0.0.0.31   (Administration management)
-! ntp server 172.27.8.97 / ntp server 172.27.8.131
-! snmp-server community <RO> RO
-! logging 172.27.8.131 / logging trap informational
-! service timestamps log datetime msec
-! no cdp enable on access ports; CDP on across G0/1, G0/2 and the trunks
+! --- OSPF 1, area 0, MD5 --------------------------------------------------
+router ospf 1
+ router-id 2.2.2.2
+ area 0 authentication message-digest
+ network 172.27.9.0 0.0.0.255 area 0
+ network 172.27.11.128 0.0.0.3 area 0
+ network 172.27.11.132 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0.30
+ passive-interface GigabitEthernet0/0.40
+ passive-interface GigabitEthernet0/0.99
+exit
+
+! --- time, monitoring, logging --------------------------------------------
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+
+end
+copy running-config startup-config
+
+! ===========================================================================
+! VERIFY
+!   show ip interface brief      G0/0.30/.40/.99 up, G0/1, G0/2 up
+!   show ip ospf neighbor        2 FULL (R-ADM, R-PROD)
+!   show ip ospf interface G0/1  Message digest authentication enabled
+!   show ntp status              synchronized, stratum 3
 ! ===========================================================================

@@ -92,7 +92,6 @@ ntp server 172.27.8.97
 ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
-logging trap informational
 end
 copy running-config startup-config
 
@@ -159,7 +158,6 @@ ntp server 172.27.8.97
 ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
-logging trap informational
 end
 copy running-config startup-config
 
@@ -233,7 +231,6 @@ ntp server 172.27.8.97
 ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
-logging trap informational
 end
 copy running-config startup-config
 
@@ -314,7 +311,6 @@ ntp server 172.27.8.97
 ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
-logging trap informational
 end
 copy running-config startup-config
 
@@ -393,7 +389,6 @@ ntp server 172.27.8.97
 ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
-logging trap informational
 end
 copy running-config startup-config
 
