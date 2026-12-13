@@ -1,0 +1,155 @@
+! ===========================================================================
+! G04 · Subject 14 · PharmaNova — ADMINISTRATION
+! Device : G04-R-ADM   (Cisco 2911, HWIC-2T in slot 0 -> Serial0/0/0)
+! Owner  : Mohamed Abd Elhak
+! Source : addressing/interface-table.md section 2
+!
+! HOW TO USE
+!   1. ./tools/render-configs.sh
+!   2. paste packet-tracer/generated/R-ADM.txt into the CLI
+!   3. at the "run alone" marker, type: crypto key generate rsa   (answer 1024)
+!   4. continue pasting, then: end / copy running-config startup-config
+!
+! The four placeholders below are replaced by the renderer; never paste this
+! file as-is and never commit the rendered copy (it holds the MD5 key).
+! Prefix G04-R-ADM
+! ===========================================================================
+enable
+configure terminal
+
+! ---------------------------------------------------------------------------
+! 1. Identity, secrets, timestamps  (bar §3.7 and Q10)
+! ---------------------------------------------------------------------------
+hostname G04-R-ADM
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+
+! ---------------------------------------------------------------------------
+! 2. SSH v2 and management access list (V6)
+!    ACL 10 = the Administration management subnet only.
+! ---------------------------------------------------------------------------
+ip ssh version 2
+access-list 10 permit 172.27.8.96 0.0.0.31
+
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! ---------------------------------------------------------------------------
+! 3. LAN — inter-VLAN routing on 802.1Q sub-interfaces (§4.1)
+!    Trunk carries VLAN 10, 20, 90, 99 from G04-SW-ADM1 G0/1.
+! ---------------------------------------------------------------------------
+interface GigabitEthernet0/0
+ description Trunk to G04-SW-ADM1 G0/1
+ no shutdown
+exit
+
+interface GigabitEthernet0/0.10
+ description VLAN 10 - Management and administration 172.27.8.0/26
+ encapsulation dot1Q 10
+ ip address 172.27.8.1 255.255.255.192
+ ip helper-address 172.27.8.130
+exit
+
+interface GigabitEthernet0/0.20
+ description VLAN 20 - Quality assurance 172.27.8.64/27
+ encapsulation dot1Q 20
+ ip address 172.27.8.65 255.255.255.224
+ ip helper-address 172.27.8.130
+exit
+
+interface GigabitEthernet0/0.90
+ description VLAN 90 - Servers 172.27.8.128/28
+ encapsulation dot1Q 90
+ ip address 172.27.8.129 255.255.255.240
+exit
+
+interface GigabitEthernet0/0.99
+ description VLAN 99 - Network management 172.27.8.96/27
+ encapsulation dot1Q 99
+ ip address 172.27.8.97 255.255.255.224
+ ip helper-address 172.27.8.130
+exit
+
+! ---------------------------------------------------------------------------
+! 4. Campus triangle — OSPF MD5 key id 1 on both links
+! ---------------------------------------------------------------------------
+interface GigabitEthernet0/1
+ description To G04-R-RD G0/1 - 172.27.11.128/30
+ ip address 172.27.11.129 255.255.255.252
+ ip ospf message-digest-key 1 md5 <KEY>
+ no shutdown
+exit
+
+interface GigabitEthernet0/2
+ description To G04-R-PROD G0/2 - 172.27.11.136/30
+ ip address 172.27.11.138 255.255.255.252
+ ip ospf message-digest-key 1 md5 <KEY>
+ no shutdown
+exit
+
+! ---------------------------------------------------------------------------
+! 5. Provider edge — the only default route on the campus
+!    CDP off outward (§3.7 / Q3).
+! ---------------------------------------------------------------------------
+interface Serial0/0/0
+ description To G04-ISP S0/0/0 - 198.51.100.64/30
+ ip address 198.51.100.66 255.255.255.252
+ no cdp enable
+ no shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 198.51.100.65
+
+! ---------------------------------------------------------------------------
+! 6. OSPF 1, area 0, message-digest, LAN sub-interfaces passive
+!    The provider /30 is deliberately absent: the edge is not a campus route.
+! ---------------------------------------------------------------------------
+router ospf 1
+ router-id 1.1.1.1
+ area 0 authentication message-digest
+ network 172.27.8.0 0.0.0.255 area 0
+ network 172.27.11.128 0.0.0.3 area 0
+ network 172.27.11.136 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.90
+ passive-interface GigabitEthernet0/0.99
+exit
+
+! ---------------------------------------------------------------------------
+! 7. Time, monitoring, logging  (§3.4, §3.5)
+!    R-ADM is a client of the provider clock and the campus reference.
+! ---------------------------------------------------------------------------
+ntp server 198.51.100.123
+snmp-server community <RO> RO
+logging 172.27.8.131
+logging trap informational
+
+! ---------------------------------------------------------------------------
+! 8. Save
+! ---------------------------------------------------------------------------
+end
+copy running-config startup-config
+
+! ===========================================================================
+! VERIFY (expected output)
+!   show ip interface brief        all four sub-interfaces up/up, S0/0/0 up
+!   show ip ospf neighbor          2 FULL (R-RD, R-PROD), state FULL/DR or FULL/BDR
+!   show ip ospf interface G0/1    Message digest authentication enabled
+!   show ntp status                clock is synchronized, stratum 2
+!   show ip route                  O 172.27.9.0/24, O 172.27.10.0/24, S* 0.0.0.0/0
+!   show vlan brief                (on the switch) 10, 20, 90, 99 active
+! ===========================================================================

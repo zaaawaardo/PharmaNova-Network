@@ -1,0 +1,60 @@
+! ===========================================================================
+! G04-R-RD — R&D building router
+! INTERFACE CONTRACT — not a finished configuration
+! Owner: R&D member (not Mohamed). Do not paste as-is.
+!
+! The merge fixes the addresses below so the master stays consistent with
+! addressing/interface-table.md. The owner supplies everything else:
+! hostname/banner/secrets, OSPF block, DHCP relay, NTP, SNMP, Syslog, CDP
+! policy, SSH, and copy run start.
+! ===========================================================================
+
+hostname G04-R-RD
+
+! --- trunk to the R&D switches ---------------------------------------------
+interface GigabitEthernet0/0
+ description Trunk to G04-SW-RD1 G0/1
+ no shutdown
+interface GigabitEthernet0/0.30
+ description VLAN 30 - R&D labs 172.27.9.0/26
+ encapsulation dot1Q 30
+ ip address 172.27.9.1 255.255.255.192
+ ip helper-address 172.27.8.130
+interface GigabitEthernet0/0.40
+ description VLAN 40 - Analytical instruments 172.27.9.64/27
+ encapsulation dot1Q 40
+ ip address 172.27.9.65 255.255.255.224
+ ip helper-address 172.27.8.130
+interface GigabitEthernet0/0.99
+ description VLAN 99 local - management 172.27.9.96/28
+ encapsulation dot1Q 99
+ ip address 172.27.9.97 255.255.255.240
+
+! --- triangle ---------------------------------------------------------------
+interface GigabitEthernet0/1
+ description To G04-R-ADM G0/1 - 172.27.11.128/30
+ ip address 172.27.11.130 255.255.255.252
+ ip ospf message-digest-key 1 md5 <KEY>
+ no shutdown
+interface GigabitEthernet0/2
+ description To G04-R-PROD G0/1 - 172.27.11.132/30
+ ip address 172.27.11.133 255.255.255.252
+ ip ospf message-digest-key 1 md5 <KEY>
+ no shutdown
+
+! --- what the owner must add -----------------------------------------------
+! router ospf 1
+!  router-id 2.2.2.2
+!  area 0 authentication message-digest
+!  network 172.27.9.0 0.0.0.255 area 0
+!  network 172.27.11.128 0.0.0.3 area 0
+!  network 172.27.11.132 0.0.0.3 area 0
+!  passive-interface <each LAN sub-interface>
+! access-list 10 permit 172.27.9.96 0.0.0.15   (own management /28)
+! access-list 10 permit 172.27.8.96 0.0.0.31   (Administration management)
+! ntp server 172.27.8.97 / ntp server 172.27.8.131
+! snmp-server community <RO> RO
+! logging 172.27.8.131 / logging trap informational
+! service timestamps log datetime msec
+! no cdp enable on access ports; CDP on across G0/1, G0/2 and the trunks
+! ===========================================================================

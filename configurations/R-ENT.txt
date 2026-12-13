@@ -1,0 +1,55 @@
+! ===========================================================================
+! G04-R-ENT — Réghaïa warehouse router (stub site, single link)
+! INTERFACE CONTRACT — not a finished configuration
+! Owner: Warehouse member (not Mohamed). Do not paste as-is.
+!
+! The warehouse has no second path (§3.6): its failure is detected by SNMP
+! ifOperStatus polling and by Syslog, never routed around.
+! ===========================================================================
+
+hostname G04-R-ENT
+
+! --- trunk to the warehouse switches ---------------------------------------
+interface GigabitEthernet0/0
+ description Trunk to G04-SW-ENT1 G0/1
+ no shutdown
+interface GigabitEthernet0/0.80
+ description VLAN 80 - Wi-Fi scanners 172.27.11.0/27
+ encapsulation dot1Q 80
+ ip address 172.27.11.1 255.255.255.224
+ ip helper-address 172.27.8.130
+interface GigabitEthernet0/0.70
+ description VLAN 70 - Warehouse office 172.27.11.32/27
+ encapsulation dot1Q 70
+ ip address 172.27.11.33 255.255.255.224
+ ip helper-address 172.27.8.130
+interface GigabitEthernet0/0.99
+ description VLAN 99 local - management 172.27.11.64/28
+ encapsulation dot1Q 99
+ ip address 172.27.11.65 255.255.255.240
+
+! --- serial link to Production: PPP with CHAP, DTE end ---------------------
+interface Serial0/0/0
+ description To G04-R-PROD S0/0/0 - 172.27.11.140/30
+ ip address 172.27.11.142 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ no cdp enable
+ no shutdown
+username G04-R-PROD password <CHAP>
+
+! --- what the owner must add -----------------------------------------------
+! router ospf 1
+!  router-id 4.4.4.4
+!  area 0 authentication message-digest
+!  network 172.27.11.0 0.0.0.127 area 0    (covers VLAN 70, 80 and mgmt)
+!  network 172.27.11.140 0.0.0.3 area 0
+!  passive-interface <each LAN sub-interface>
+! NO default-information originate: only R-ADM owns the provider route.
+! access-list 10 permit 172.27.11.64 0.0.0.15
+! access-list 10 permit 172.27.8.96 0.0.0.31
+! ntp server 172.27.8.97 / ntp server 172.27.8.131
+! snmp-server community <RO> RO
+! logging 172.27.8.131 / logging trap informational
+! service timestamps log datetime msec
+! ===========================================================================

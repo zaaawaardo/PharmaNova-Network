@@ -1,0 +1,62 @@
+! ===========================================================================
+! G04-ISP — provider simulation
+! Owner : Mohamed Abd Elhak (part of the master scaffold)
+! Outside the campus trust domain: no OSPF, no SNMP, no Syslog, no CDP.
+!
+! Two interfaces only:
+!   S0/0/0 198.51.100.65/30  <-> R-ADM S0/0/0 198.51.100.66  (DCE, clock)
+!   G0/0   198.51.100.121/29 <-> G04-NTP-EXT 198.51.100.123
+! ===========================================================================
+enable
+configure terminal
+
+hostname G04-ISP
+no ip domain-lookup
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Provider simulation - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+! --- link to the campus edge (this end is the clock source) ----------------
+interface Serial0/0/0
+ description To G04-R-ADM S0/0/0 - 198.51.100.64/30
+ ip address 198.51.100.65 255.255.255.252
+ clock rate 64000
+ no cdp enable
+ no shutdown
+exit
+
+! --- link to the reference clock -------------------------------------------
+interface GigabitEthernet0/0
+ description To G04-NTP-EXT - 198.51.100.120/29
+ ip address 198.51.100.121 255.255.255.248
+ no cdp enable
+ no shutdown
+exit
+
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! >>> run alone: crypto key generate rsa   (answer 1024)
+
+end
+copy running-config startup-config
+
+! ===========================================================================
+! VERIFY
+!   show ip interface brief   S0/0/0 up/up, G0/0 up/up
+!   show cdp neighbors        empty on both interfaces (policy, §3.7)
+!   show ip route             only the two connected networks — no campus route
+! The ISP is not an OSPF neighbour and must never appear in a campus routing table.
+! ===========================================================================

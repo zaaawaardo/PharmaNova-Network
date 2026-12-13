@@ -1,0 +1,60 @@
+digraph logical {
+  graph [rankdir=LR, splines=true, nodesep=0.28, ranksep=0.75, pad=0.25,
+         bgcolor="white", fontname="Helvetica", fontsize=10];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=9,
+         fillcolor="#eef3fb", color="#4a6fa5"];
+  edge  [fontname="Helvetica", fontsize=7, color="#5a5a5a"];
+
+  provider [label="198.51.100.64/30\nedge to the provider\nNOT advertised in OSPF", fillcolor="#fdf2e3"];
+  ntp      [label="198.51.100.120/29\nNTP-EXT .123\nstratum 1", fillcolor="#fdf2e3"];
+
+  subgraph cluster_adm {
+    label="ADMINISTRATION — 172.27.8.0/24"; fontsize=9; color="#4a6fa5";
+    v10 [label="VLAN 10  MGMT-ADMIN\n172.27.8.0/26  gw .1\n44 devices · 8 free"];
+    v20 [label="VLAN 20  QA\n172.27.8.64/27  gw .65\n18 devices · 7 free"];
+    v90 [label="VLAN 90  SERVERS\n172.27.8.128/28  gw .129\n10 devices · 1 free", fillcolor="#f6e6f7"];
+    v99 [label="VLAN 99  NET-MGMT\n172.27.8.96/27  gw .97\n5 switches + PC-IT · 5 free", fillcolor="#e8f4ea"];
+  }
+
+  subgraph cluster_rd {
+    label="R&D — 172.27.9.0/24"; fontsize=9; color="#4a6fa5";
+    v30 [label="VLAN 30  RD-LABS\n172.27.9.0/26  gw .1\n35 devices · 19 free"];
+    v40 [label="VLAN 40  RD-INSTR\n172.27.9.64/27  gw .65\n22 devices · 2 free"];
+    m_rd[label="mgmt 172.27.9.96/28\ngw .97  (D1)", fillcolor="#e8f4ea"];
+  }
+
+  subgraph cluster_prod {
+    label="PRODUCTION — 172.27.10.0/24"; fontsize=9; color="#4a6fa5";
+    v60 [label="VLAN 60  CLEANROOM\n172.27.10.0/26  gw .1\n30 devices · 25 free"];
+    v50 [label="VLAN 50  PROD-SUP\n172.27.10.64/27  gw .65\n15 devices · 11 free"];
+    m_prod[label="mgmt 172.27.10.96/28\ngw .97  (D1)", fillcolor="#e8f4ea"];
+  }
+
+  subgraph cluster_ent {
+    label="WAREHOUSE — 172.27.11.0/24"; fontsize=9; color="#4a6fa5";
+    v80 [label="VLAN 80  WH-SCANNERS\n172.27.11.0/27  gw .1\n20 devices · 5 free"];
+    v70 [label="VLAN 70  WH-OFFICE\n172.27.11.32/27  gw .33\n12 devices · 14 free"];
+    m_ent[label="mgmt 172.27.11.64/28\ngw .65  (D1)", fillcolor="#e8f4ea"];
+  }
+
+  adm [label="G04-R-ADM\n172.27.11.129 · .138\nOSPF rid 1.1.1.1", shape=ellipse, fillcolor="#dcebdc"];
+  rd  [label="G04-R-RD\n172.27.11.130 · .133\nOSPF rid 2.2.2.2", shape=ellipse, fillcolor="#dcebdc"];
+  prod[label="G04-R-PROD\n172.27.11.134 · .137\nOSPF rid 3.3.3.3", shape=ellipse, fillcolor="#dcebdc"];
+  ent [label="G04-R-ENT\n172.27.11.141 · .142\nOSPF rid 4.4.4.4", shape=ellipse, fillcolor="#dcebdc"];
+
+  adm -> v10; adm -> v20; adm -> v90; adm -> v99;
+  rd  -> v30; rd  -> v40; rd  -> m_rd;
+  prod-> v60; prod-> v50; prod-> m_prod;
+  ent -> v80; ent -> v70; ent -> m_ent;
+
+  adm  -> rd   [label="172.27.11.128/30\nOSPF MD5 key 1"];
+  rd   -> prod [label="172.27.11.132/30\nOSPF MD5 key 1"];
+  prod -> adm  [label="172.27.11.136/30\nOSPF MD5 key 1"];
+  prod -> ent  [label="172.27.11.140/30\nPPP/CHAP\nOSPF p2p"];
+
+  adm -> provider [label="default route\n0.0.0.0/0 → .65\nnot redistributed"];
+  provider -> ntp [label="NTP client\nstratum 2"];
+
+  note [shape=note, label="VLAN 99 is one /27 inside Administration;\neach remote building has a local management\ninstance because the triangle is routed (D1).", fontsize=8, fillcolor="#fffbe6"];
+  { rank=same; note; provider; }
+}

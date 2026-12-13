@@ -1,0 +1,410 @@
+! ===========================================================================
+! G04 · Subject 14 · PharmaNova — ADMINISTRATION SWITCHES
+! G04-SW-ADM1 … G04-SW-ADM5   (Cisco 2960-24TT)
+! Owner : Mohamed Abd Elhak
+! Source: addressing/interface-table.md section 8
+!
+! HOW TO USE
+!   1. ./tools/render-configs.sh
+!   2. paste ONE block into the matching switch
+!   3. at the "run alone" line of that block: crypto key generate rsa (answer 1024)
+!   4. end / copy running-config startup-config
+!
+! ASYMMETRY NOTE: SW-ADM1 trunks to the router and to the four access
+! switches; SW-ADM2..5 are pure access. Management SVIs are .98 … .102 so
+! the DHCP pool for VLAN 99 starts at .111 (D3).
+! ===========================================================================
+
+
+! ###########################################################################
+! ## G04-SW-ADM1 — distribution, 5 trunks, management SVI .98
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-ADM1
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 10
+ name MGMT-ADMIN
+vlan 20
+ name QA
+vlan 90
+ name SERVERS
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-R-ADM G0/0
+ switchport mode trunk
+exit
+interface GigabitEthernet0/2
+ description Trunk to G04-SW-ADM2 G0/1
+ switchport mode trunk
+exit
+interface FastEthernet0/22
+ description Trunk to G04-SW-ADM5 G0/1
+ switchport mode trunk
+exit
+interface FastEthernet0/23
+ description Trunk to G04-SW-ADM3 G0/1
+ switchport mode trunk
+exit
+interface FastEthernet0/24
+ description Trunk to G04-SW-ADM4 G0/1
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-21
+ description Unused - growth reserve
+ switchport mode access
+ shutdown
+exit
+
+interface Vlan99
+ description Management SVI 172.27.8.96/27
+ ip address 172.27.8.98 255.255.255.224
+ no shutdown
+exit
+ip default-gateway 172.27.8.97
+
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! >>> run alone: crypto key generate rsa   (answer 1024)
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+logging trap informational
+end
+copy running-config startup-config
+
+
+! ###########################################################################
+! ## G04-SW-ADM2 — access, VLAN 10 x24, management SVI .99
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-ADM2
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 10
+ name MGMT-ADMIN
+vlan 20
+ name QA
+vlan 90
+ name SERVERS
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-SW-ADM1 G0/2
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-24
+ description Administration hosts - VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no cdp enable
+exit
+
+interface Vlan99
+ description Management SVI
+ ip address 172.27.8.99 255.255.255.224
+ no shutdown
+exit
+ip default-gateway 172.27.8.97
+
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! >>> run alone: crypto key generate rsa   (answer 1024)
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+logging trap informational
+end
+copy running-config startup-config
+
+
+! ###########################################################################
+! ## G04-SW-ADM3 — access, VLAN 10 x20 + VLAN 20 x4, SVI .100
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-ADM3
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 10
+ name MGMT-ADMIN
+vlan 20
+ name QA
+vlan 90
+ name SERVERS
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-SW-ADM1 Fa0/23
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-20
+ description Administration hosts - VLAN 10
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no cdp enable
+exit
+interface range FastEthernet0/21-24
+ description Quality assurance hosts - VLAN 20
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no cdp enable
+exit
+
+interface Vlan99
+ description Management SVI
+ ip address 172.27.8.100 255.255.255.224
+ no shutdown
+exit
+ip default-gateway 172.27.8.97
+
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! >>> run alone: crypto key generate rsa   (answer 1024)
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+logging trap informational
+end
+copy running-config startup-config
+
+
+! ###########################################################################
+! ## G04-SW-ADM4 — access, VLAN 20 x14 + VLAN 90 x10 (servers), SVI .101
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-ADM4
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 10
+ name MGMT-ADMIN
+vlan 20
+ name QA
+vlan 90
+ name SERVERS
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-SW-ADM1 Fa0/24
+ switchport mode trunk
+exit
+interface range FastEthernet0/1-14
+ description Quality assurance hosts - VLAN 20
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no cdp enable
+exit
+interface range FastEthernet0/15-16
+ description Servers - VLAN 90 (Fa0/15 SRV-INFRA, Fa0/16 SRV-GEST)
+ switchport mode access
+ switchport access vlan 90
+ spanning-tree portfast
+ no cdp enable
+exit
+interface range FastEthernet0/17-24
+ description Server VLAN spare and monitoring addresses - VLAN 90
+ switchport mode access
+ switchport access vlan 90
+ spanning-tree portfast
+ no cdp enable
+exit
+
+interface Vlan99
+ description Management SVI
+ ip address 172.27.8.101 255.255.255.224
+ no shutdown
+exit
+ip default-gateway 172.27.8.97
+
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! >>> run alone: crypto key generate rsa   (answer 1024)
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+logging trap informational
+end
+copy running-config startup-config
+
+
+! ###########################################################################
+! ## G04-SW-ADM5 — access, PC-IT in VLAN 99, growth ports, SVI .102
+! ###########################################################################
+enable
+configure terminal
+hostname G04-SW-ADM5
+no ip domain-lookup
+ip domain-name pharmanova.dz
+enable secret <ENABLE>
+service password-encryption
+username admin privilege 15 secret <ADMIN>
+banner motd #G04 PharmaNova - Authorised access only#
+service timestamps log datetime msec
+service timestamps debug datetime msec
+ip ssh version 2
+
+vlan 10
+ name MGMT-ADMIN
+vlan 20
+ name QA
+vlan 90
+ name SERVERS
+vlan 99
+ name NET-MGMT
+exit
+
+interface GigabitEthernet0/1
+ description Trunk to G04-SW-ADM1 Fa0/22
+ switchport mode trunk
+exit
+interface FastEthernet0/1
+ description PC-IT - management workstation VLAN 99
+ switchport mode access
+ switchport access vlan 99
+ spanning-tree portfast
+ no cdp enable
+exit
+interface range FastEthernet0/2-4
+ description Management VLAN spare ports
+ switchport mode access
+ switchport access vlan 99
+ spanning-tree portfast
+ no cdp enable
+exit
+interface range FastEthernet0/5-24
+ description Unused - growth reserve
+ switchport mode access
+ shutdown
+exit
+
+interface Vlan99
+ description Management SVI
+ ip address 172.27.8.102 255.255.255.224
+ no shutdown
+exit
+ip default-gateway 172.27.8.97
+
+access-list 10 permit 172.27.8.96 0.0.0.31
+line con 0
+ login local
+ exec-timeout 5 0
+line vty 0 4
+ login local
+ transport input ssh
+ access-class 10 in
+ exec-timeout 5 0
+exit
+
+! >>> run alone: crypto key generate rsa   (answer 1024)
+
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+snmp-server community <RO> RO
+logging 172.27.8.131
+logging trap informational
+end
+copy running-config startup-config
+
+
+! ===========================================================================
+! VERIFY on every switch
+!   show vlan brief           10 / 20 / 90 / 99 active, ports in the right VLAN
+!   show interfaces trunk     G0/1 (and the five on ADM1) trunking, VLANs 1,10,20,90,99
+!   show ip interface brief   Vlan99 up/up with .98 … .102
+!   show ntp status           synchronized, stratum 3
+!   show cdp neighbors        hosts and the router NOT visible on access ports;
+!                             infrastructure visible across trunks (V1)
+!   show running-config       no clear-text password (V6)
+! ===========================================================================

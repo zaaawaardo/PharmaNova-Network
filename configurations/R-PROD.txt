@@ -1,0 +1,71 @@
+! ===========================================================================
+! G04-R-PROD — Production building router (three links: DR of the campus)
+! INTERFACE CONTRACT — not a finished configuration
+! Owner: Production member (not Mohamed). Do not paste as-is.
+!
+! This router terminates the triangle AND the warehouse serial link, so it
+! must hold three OSPF adjacencies (V4 expects 3 FULL entries here).
+! ===========================================================================
+
+hostname G04-R-PROD
+
+! --- trunk to the production switches ---------------------------------------
+interface GigabitEthernet0/0
+ description Trunk to G04-SW-PROD1 G0/1
+ no shutdown
+interface GigabitEthernet0/0.60
+ description VLAN 60 - Clean-room sensors 172.27.10.0/26
+ encapsulation dot1Q 60
+ ip address 172.27.10.1 255.255.255.192
+ ip helper-address 172.27.8.130
+interface GigabitEthernet0/0.50
+ description VLAN 50 - Production supervision 172.27.10.64/27
+ encapsulation dot1Q 50
+ ip address 172.27.10.65 255.255.255.224
+ ip helper-address 172.27.8.130
+interface GigabitEthernet0/0.99
+ description VLAN 99 local - management 172.27.10.96/28
+ encapsulation dot1Q 99
+ ip address 172.27.10.97 255.255.255.240
+
+! --- triangle ---------------------------------------------------------------
+interface GigabitEthernet0/1
+ description To G04-R-RD G0/2 - 172.27.11.132/30
+ ip address 172.27.11.134 255.255.255.252
+ ip ospf message-digest-key 1 md5 <KEY>
+ no shutdown
+interface GigabitEthernet0/2
+ description To G04-R-ADM G0/2 - 172.27.11.136/30
+ ip address 172.27.11.137 255.255.255.252
+ ip ospf message-digest-key 1 md5 <KEY>
+ no shutdown
+
+! --- warehouse serial link: PPP with CHAP, DCE end (HWIC-2T in slot 0) -----
+interface Serial0/0/0
+ description To G04-R-ENT S0/0/0 - 172.27.11.140/30
+ ip address 172.27.11.141 255.255.255.252
+ encapsulation ppp
+ clock rate 64000
+ ppp authentication chap
+ no cdp enable
+ no shutdown
+username G04-R-ENT password <CHAP>
+! NOTE: the CHAP secret is NOT the OSPF key. Owner stores it in .secrets.local
+!       as CHAP and sends it privately to the warehouse member.
+
+! --- what the owner must add -----------------------------------------------
+! router ospf 1
+!  router-id 3.3.3.3
+!  area 0 authentication message-digest
+!  network 172.27.10.0 0.0.0.255 area 0
+!  network 172.27.11.132 0.0.0.3 area 0
+!  network 172.27.11.136 0.0.0.3 area 0
+!  network 172.27.11.140 0.0.0.3 area 0
+!  passive-interface <each LAN sub-interface>
+! access-list 10 permit 172.27.10.96 0.0.0.15
+! access-list 10 permit 172.27.8.96 0.0.0.31
+! ntp server 172.27.8.97 / ntp server 172.27.8.131
+! snmp-server community <RO> RO
+! logging 172.27.8.131 / logging trap informational
+! service timestamps log datetime msec
+! ===========================================================================
