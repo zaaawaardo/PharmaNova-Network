@@ -18,9 +18,9 @@ configured live in Packet Tracer 9.0.1, saved 13 Dec 2026.**
 | Router and switch configuration files | done, every line applied live |
 | Master `.pkt` — 5 routers, 20 switches, 3 servers, 9 hosts, 37 links | **built and saved** |
 | OSPF | **8/8 adjacencies FULL** |
-| Central DHCP (9 pools) + DNS (11 records) | **applied and leased** |
+| Central DHCP (8 pools, V99 removed for fixed mgmt) + DNS (11 records) | **applied and leased** |
 | Syslog with millisecond stamps | **proven live** |
-| NTP | server reachable, PT does not converge — see §11.3 |
+| NTP | configured (`.97` primary; PT keeps one server) — PT 9 does not converge, see §11.3 |
 | SSH v2 + RSA 1024 on all 25 IOS devices | **applied** |
 | Screenshots V2/V3/V4/V6 | **manual capture required, Linux capture API unsupported** |
 | Merge with R-RD / R-PROD / R-ENT | **no longer needed — the master is complete** |
@@ -501,7 +501,7 @@ line vty 0 4
  exec-timeout 5 0
 ```
 
-Every router additionally: `ntp server 172.27.8.97`, `ntp server 172.27.8.131`,
+Every router additionally: `ntp server 172.27.8.97` (primary; `.131` fallback intended but PT 9 kept one server — D6),
 `snmp-server community <RO> RO`, `logging 172.27.8.131`.
 
 Transit interfaces (triangle + warehouse serial) additionally carry:
@@ -511,10 +511,11 @@ ip ospf message-digest-key 1 md5 <KEY>
 ip ospf network point-to-point
 ```
 
-**`ip ospf network point-to-point` is mandatory.** Measured: on the default broadcast network
-type, two of the three triangle links sat in 2WAY (DROTHER vs DR) and one in EXSTART forever; adding
-the point-to-point type took the campus to 8/8 FULL. A `/30` between two routers is a
-point-to-point link and the config now says so.
+**`ip ospf network point-to-point` is mandatory on /30 transits.** Measured: on the default
+broadcast network type the triangle links failed to reach FULL (observed 2WAY/EXSTART) in PT 9;
+setting point-to-point brought the campus to 8/8 FULL. A `/30` between two routers is a
+point-to-point link and the config now states it explicitly (correction #7: the earlier
+2WAY/EXSTART explanation was inaccurate for a 2-router segment; the fix itself was kept).
 
 ---
 
@@ -525,7 +526,7 @@ point-to-point link and the config now says so.
 | G04-SRV-INFRA | 172.27.8.130 | 255.255.255.240 | 172.27.8.129 | 172.27.8.130 | 90 |
 | G04-SRV-GEST | 172.27.8.131 | 255.255.255.240 | 172.27.8.129 | 172.27.8.130 | 90 |
 | G04-NTP-EXT | 198.51.100.123 | 255.255.255.248 | 198.51.100.121 | — | provider |
-| G04-PC-IT | DHCP (first lease .111–.126) | /27 | 172.27.8.97 | 172.27.8.130 | 99 |
+| G04-PC-IT | 172.27.8.110 (static) | 255.255.255.224 | 172.27.8.97 | 172.27.8.130 | 99 |
 
 Cabling: SRV-INFRA on SW-ADM4 Fa0/15, SRV-GEST Fa0/16, PC-IT on SW-ADM5 Fa0/1, NTP-EXT on ISP G0/0.
 
@@ -537,7 +538,7 @@ Services → DHCP → On. Pool name `serverPool` is pre-set in PT — delete it,
 |---|---|---|---|---|---|
 | V10 | 172.27.8.1 | 172.27.8.130 | 172.27.8.2 | 255.255.255.192 | 61 |
 | V20 | 172.27.8.65 | 172.27.8.130 | 172.27.8.66 | 255.255.255.224 | 29 |
-| V99 | 172.27.8.97 | 172.27.8.130 | 172.27.8.111 | 255.255.255.224 | 16 |
+| V99 | 172.27.8.97 | 172.27.8.130 | *(no pool — mgmt static)* | 255.255.255.224 | — |
 | V30 | 172.27.9.1 | 172.27.8.130 | 172.27.9.2 | 255.255.255.192 | 61 |
 | V40 | 172.27.9.65 | 172.27.8.130 | 172.27.9.66 | 255.255.255.224 | 29 |
 | V50 | 172.27.10.65 | 172.27.8.130 | 172.27.10.66 | 255.255.255.224 | 29 |
@@ -585,7 +586,7 @@ performed — the community is read-only (D8).
 IP `198.51.100.123/29`, gateway `198.51.100.121`. Services → NTP → On, clock set to the lab date.
 This is stratum 1; R-ADM is its client; every other device points at R-ADM.
 
-### 7.4 The nine hosts
+### 7.4 The nine hosts (8 DHCP + 1 static)
 
 One representative host per user VLAN, all **DHCP**:
 
@@ -606,14 +607,14 @@ few were leased during testing; every one is inside its documented range with th
 gateway and DNS.
 
 > **Opening the file later:** Packet Tracer does not persist DHCP leases in `.pkt`. The pools and
-> the relay configuration are saved; the nine hosts show `0.0.0.0` until `ipconfig /renew` is run
+> the relay configuration is saved; DHCP hosts show `0.0.0.0` until `ipconfig /renew` is run (PC-IT is static)
 > once per host. That is also the honest behaviour of a real DHCP client after a power cycle.
 
 ### 7.5 What must work from PC-IT
 
 | Command | Expected |
 |---|---|
-| `ipconfig` | lease in `172.27.8.111–126`, mask `255.255.255.224`, gateway `.97`, DNS `.130` |
+| `ipconfig` | static `172.27.8.110`, mask `255.255.255.224`, gateway `.97`, DNS `.130` |
 | `ping 172.27.8.97` | replies (own gateway) |
 | `ping 172.27.8.130` / `.131` | replies |
 | `nslookup srv-gest.pharmanova.dz` | 172.27.8.131 |
@@ -669,7 +670,7 @@ warns otherwise.
 3. `pt_validate_plan` → `pt_live_deploy` (installs modules, powers on, places, cables, verifies).
 4. Paste every router with `pt_cli` from `packet-tracer/generated/`, then every switch.
 5. `crypto key generate rsa` alone on each IOS device, answer `1024`.
-6. Server IPs and services, then the nine hosts on DHCP.
+6. Server IPs and services, then the 8 DHCP hosts (PC-IT static).
 7. `pt_fast_forward`, then OSPF/routing/VLAN/health checks.
 8. `pt_save_project` → `packet-tracer/G04_Subject14.pkt`.
 
@@ -687,7 +688,7 @@ warns otherwise.
 | VLANs | `show vlan brief` on SW-ADM2/5 | VLANs 10/20/90/99 active, ports in the right VLAN, spare ports shut down |
 | Trunks | `show interfaces trunk` / `show interfaces status` | G0/1 + the four distribution trunks, hosts connected at 100 Mb full |
 | Health | `pt_health_check` | no down link, no duplicate IP; the only warning is the four router `G0/0` parents "without IP", which is the 802.1Q design |
-| DHCP | `ipconfig /renew` on all nine hosts | nine leases, correct mask/gateway/DNS per pool |
+| DHCP | `ipconfig /renew` on 8 DHCP hosts (PC-IT static) | 8 leases, correct mask/gateway/DNS per pool |
 | DNS | `pt_server_dns` → `stored` | 11 A records stored in the zone |
 | Syslog | `SyslogServer.getAllEntries()` | entries from SW-ADM3, SW-RD2, SW-RD3, SW-PROD3 and R-ADM with `12.13.2026 08:39:15.095 PM` style stamps — millisecond, same date |
 | SSH | `show ip ssh` | `SSH Enabled - version 2.0` after RSA 1024 on all 25 IOS devices |
@@ -882,8 +883,8 @@ Every heading below needs content — the brief says a heading with nothing unde
 
 **Per-owner pages.** Mohamed (ADM): this §10, complete — answers **Q1, Q4, Q10, Q11**. R&D: VLAN
 30/40, instruments, OSPF neighbour loss (P1) — answers Q2, Q7. Production: clean room, serial
-PPP/CHAP, warehouse dependency — answers Q8, Q9. Warehouse: VLAN 70/80, stub link detection,
-gateway failure (P3) — answers Q3, Q5, Q12. All twelve questions are answered by the group;
+PPP/CHAP, warehouse dependency — answers **Q5, Q8, Q12**. Warehouse: VLAN 70/80, stub link detection,
+gateway failure (P3) — answers **Q3, Q6, Q9**. All twelve questions are answered by the group;
 everyone must be able to answer any of them.
 
 **Assembly rules.** One numbering only: the addresses in §2. If a capture shows a different
@@ -895,6 +896,22 @@ another machine; check page count and image resolution.
 ---
 
 ## 11. Open items, honestly listed
+
+### 11.0 Corrections applied from root notes (14 Dec 2026, measured)
+
+Applied against the live `packet-tracer/G04_Subject14.pkt` (PT MCP) and saved to the repo path:
+
+- **#1 switches not saved:** `write memory` / `copy running-config startup-config` performed on all 20 switches (ADM/RD/PROD/ENT, 5 each) — `[OK]` on each.
+- **#4 R-RD NTP:** R-RD had only `ntp server 172.27.8.131`; corrected to `ntp server 172.27.8.97` (primary, D6). Verified then saved.
+- **D6/PT limit (NTP):** PT 9 kept only one NTP server per device (adding a second replaced the first, measured on R-RD). All routers/switches (except R-ADM which uses `198.51.100.123`) set to `172.27.8.97`; design fallback `.131` documented, not configured.
+- **#5 SNMP ACL (attempted):** `access-list 20 permit host 172.27.8.131` accepted, but `snmp-server community <RO> RO 20` was rejected by PT 9 IOS (`% Invalid input detected`) on router and 2960. ACL removed; RO community kept (read-only). Limitation documented (D8).
+- **#6 V99 mgmt DHCP:** removed DHCP pool `V99` from SRV-INFRA; set `G04-PC-IT` static `172.27.8.110/27 gw 172.27.8.97 dns 172.27.8.130`. Confirmed by `ipconfig /all`.
+- **#2 report mapping:** owner question mapping corrected in this doc (PROD Q5/Q8/Q12, ENT Q3/Q6/Q9).
+- **#3 exposure:** `.pkt` contains OSPF MD5 key + SNMP community in clear (measured) — repo must be treated as sensitive until private/rotated; never in report/screenshots/video.
+- **#7 OSPF p2p wording:** kept the p2p fix; corrected the inaccurate 2WAY/EXSTART explanation.
+- **#8 PT version:** confirm PT 8.x acceptance with teacher (file saved with PT 9.0.1).
+
+Not changed (needs manual/teacher): screenshots V1–V6/P1–P3, report PDF, video, repo privacy/key rotation.
 
 ### 11.1 Screenshots (the only deliverable that cannot be produced headless)
 
@@ -955,12 +972,12 @@ complete NTP client state machine. Consequences:
 - [x] `show ip ospf neighbor` → 8 FULL entries (ADM 2, RD 2, PROD 3, ENT 1)
 - [x] message-digest enabled on every triangle interface and the serial
 - [x] warehouse serial link up, PPP, CHAP
-- [x] nine hosts obtain leases through the relay
+- [x] 8 DHCP hosts obtain leases through the relay; PC-IT static (mgmt)
 - [x] Syslog lines arriving at SRV-GEST with millisecond stamps
 - [x] SSH v2 enabled on all 25 IOS devices, Telnet refused
 - [x] CDP on across infrastructure links, off on host ports and the provider interface
 - [ ] `show ntp status` synchronized everywhere — **PT limitation, §11.3**
-- [x] `copy running-config startup-config` on every device (`write memory` after each batch)
+- [x] `copy running-config startup-config` on every device (routers already saved; all 20 switches saved 14 Dec 2026 after correction #1) (`write memory` after each batch)
 - [ ] screenshots V2/V3/V4/V6 — manual
 - [ ] copy to `packet-tracer/backups/G04_Subject14_<date>.pkt` before the merge day
 

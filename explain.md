@@ -360,8 +360,7 @@ Never edit a PNG by hand — the `.dot` is the source of truth.
 1. Open `packet-tracer/G04_Subject14.pkt` in Packet Tracer 9.x. The canvas shows **37 devices and
    37 links** (plus three power trays for the modular routers — normal).
 2. Wait for the links to come up (green triangles). OSPF re-forms on its own.
-3. Run `ipconfig /release` then `ipconfig /renew` on each of the nine hosts — leases are not stored
-   in the file.
+3. Run `ipconfig /release` then `ipconfig /renew` on the 8 DHCP hosts (PC-IT is static `172.27.8.110`) — leases are not stored in the file.
 4. Checks worth showing:
 
 | Check | Command | Expected |
@@ -383,7 +382,7 @@ Never edit a PNG by hand — the `.dot` is the source of truth.
 ## 12. What is proven, what is open
 
 **Proven in the live file:** 37/37 links; all 25 IOS devices configured with zero rejected lines;
-OSPF 8/8 FULL; complete OSPF and static routing tables; 9 DHCP pools and 9 leases; 11 DNS records;
+OSPF 8/8 FULL; complete OSPF and static routing tables; 8 DHCP pools and 8 leases (PC-IT static); 11 DNS records;
 Syslog entries with millisecond stamps; SSH v2 + RSA 1024 on every device; save and reopen.
 
 **Open, and not to be claimed otherwise:**

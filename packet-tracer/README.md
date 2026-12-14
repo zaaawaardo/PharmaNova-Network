@@ -16,7 +16,7 @@
 * 3 × Server-PT (SRV-INFRA `.130`, SRV-GEST `.131`, NTP-EXT `198.51.100.123`)
 * 9 × PC-PT, one representative host per user VLAN
 * OSPF area 0 with MD5, point-to-point on every transit — **8/8 adjacencies FULL**
-* 9 DHCP pools and an 11-record DNS zone on SRV-INFRA; Syslog and NTP on SRV-GEST
+* 8 DHCP pools (V10/20/30/40/50/60/70/80; V99 mgmt static) and an 11-record DNS zone on SRV-INFRA; Syslog and NTP on SRV-GEST
 * SSH v2 + RSA 1024, ACL 10, NTP client, SNMP read-only and Syslog on all 25 IOS devices
 
 PT reports **40 canvas objects** because each modular router adds a `Power Distribution Device`.
@@ -32,8 +32,8 @@ That is normal.
 
 ### Two things that are not stored in the file
 
-* **DHCP leases.** PT does not persist them. Hosts show `0.0.0.0` until `ipconfig /release` +
-  `ipconfig /renew` is run on each. The pools and relays are saved.
+* **DHCP leases.** PT does not persist them. DHCP hosts show `0.0.0.0` until `ipconfig /release` +
+  `ipconfig /renew` is run on each (PC-IT is static `172.27.8.110`). The pools and relays are saved.
 * **NTP synchronisation.** The configuration is correct, but PT 9 never converges: the association
   reaches `st 1`, `reach 377`, peer selected, while `show ntp status` stays *unsynchronized,
   stratum 16*. Say "association established, simulator does not finish sync" — never claim

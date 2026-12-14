@@ -74,7 +74,6 @@ line vty 0 4
 exit
 
 ntp server 172.27.8.97
-ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
 end
@@ -136,7 +135,6 @@ line vty 0 4
 exit
 
 ntp server 172.27.8.97
-ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
 end
@@ -205,7 +203,6 @@ line vty 0 4
 exit
 
 ntp server 172.27.8.97
-ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
 end
@@ -267,7 +264,6 @@ line vty 0 4
 exit
 
 ntp server 172.27.8.97
-ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
 end
@@ -329,7 +325,6 @@ line vty 0 4
 exit
 
 ntp server 172.27.8.97
-ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
 end

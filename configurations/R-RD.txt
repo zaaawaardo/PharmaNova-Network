@@ -90,8 +90,9 @@ router ospf 1
 exit
 
 ! --- time, monitoring, logging --------------------------------------------
+! D6: R-ADM (.97) is primary; SRV-GEST (.131) is fallback. PT 9 keeps a
+! single NTP server entry in this image, so .97 is configured (measured).
 ntp server 172.27.8.97
-ntp server 172.27.8.131
 snmp-server community <RO> RO
 logging 172.27.8.131
 

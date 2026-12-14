@@ -1,0 +1,63 @@
+! ===========================================================================
+! G04 · Subject 14 · PharmaNova — R&D config sheet (owner: Sifi Ahmed Chafie)
+! Devices: G04-R-RD (2911) + G04-SW-RD1..RD5 (2960-24TT)
+! Base   : configurations/R-RD.txt and configurations/switches-RD.txt (master)
+! This sheet = what the master already has + the R&D corrections below.
+! Secrets stay as <PLACEHOLDERS>: never paste this file with real values
+! into the report, a screenshot or the video.
+! ===========================================================================
+!
+! WHAT THE MASTER ALREADY HAS ON R-RD (read from the .pkt, 14 Dec 2026)
+!  - G0/0 trunk; G0/0.30 172.27.9.1/26, G0/0.40 172.27.9.65/27 (helper .130),
+!    G0/0.99 172.27.9.97/28 (local management, deviation D1)
+!  - G0/1 172.27.11.130/30 -> R-ADM ; G0/2 172.27.11.133/30 -> R-PROD
+!  - OSPF 1, router-id 2.2.2.2, area 0 MD5 key id 1, point-to-point, LAN passive
+!  - SSH v2, login local, ACL 10 on VTY, exec-timeout 5, banner, ms timestamps
+!  - SNMP RO community, logging 172.27.8.131
+!
+! R&D CORRECTIONS (why, one line each)
+!  C1  NTP: the saved config only lists 172.27.8.131. The design (D6) says
+!      R-ADM (.97) first, SRV-GEST second. Re-add .97 and keep .131 if PT
+!      accepts both; if PT keeps only one server, keep the one that really
+!      synchronises (measured, see report page).
+!  C2  SNMP: the community has no ACL, so any host that knows it can read
+!      R-RD. The brief (§3.5) says SNMP reads come from SRV-GEST: ACL 20.
+!  C3  Switches: SW-RD1..RD5 had an EMPTY startup-config (never saved). A
+!      reload would erase them. Same SNMP ACL, then copy run start on all.
+! ===========================================================================
+
+! ----------------------------- G04-R-RD -----------------------------------
+enable
+configure terminal
+! C1 — time hierarchy: R-ADM primary, SRV-GEST fallback
+ntp server 172.27.8.97 prefer
+ntp server 172.27.8.131
+! C2 — only the monitoring station may read SNMP
+access-list 20 remark SNMP read only from SRV-GEST
+access-list 20 permit host 172.27.8.131
+no snmp-server community <RO> RO
+snmp-server community <RO> RO 20
+end
+copy running-config startup-config
+
+! ------------------- G04-SW-RD1 .. G04-SW-RD5 (each) ----------------------
+enable
+configure terminal
+ntp server 172.27.8.97
+ntp server 172.27.8.131
+access-list 20 remark SNMP read only from SRV-GEST
+access-list 20 permit host 172.27.8.131
+no snmp-server community <RO> RO
+snmp-server community <RO> RO 20
+end
+copy running-config startup-config
+
+! ===========================================================================
+! VERIFY (each line is a test row of test-plan.md)
+!   show ip ospf neighbor              2 FULL: 1.1.1.1 (G0/1), 3.3.3.3 (G0/2)   V4
+!   show ip ospf interface g0/1        Message digest authentication enabled  V4
+!   show cdp neighbors detail          R-ADM, R-PROD, SW-RD1                   V1
+!   show ntp associations / status     peer .97 or .131, stratum             V2
+!   show access-lists 20               matches from 172.27.8.131 after a GET  V3
+!   show startup-config | include ntp  saved                                  C3
+! ===========================================================================
