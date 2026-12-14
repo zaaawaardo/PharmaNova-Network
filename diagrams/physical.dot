@@ -26,8 +26,8 @@ digraph physical {
     SWPROD[label="G04-SW-PROD1…5  ·  2960-24TT ×5\nSVIs 172.27.10.98 – .102\nVLANs 50, 60, 99", fillcolor="#dcebdc"];
     SWENT [label="G04-SW-ENT1…5  ·  2960-24TT ×5\nSVIs 172.27.11.66 – .70\nVLANs 70, 80, 99", fillcolor="#dcebdc"];
 
-    SRV [label="G04-SRV-INFRA 172.27.8.130\nDHCP ×9 + DNS\nG04-SRV-GEST 172.27.8.131\nSyslog + SNMP + backup NTP", fillcolor="#f6e6f7"];
-    H_ADM [label="44 hosts  VLAN 10\n18 hosts  VLAN 20\nPC-IT  172.27.8.111", shape=box, style="rounded,dashed", fillcolor="#fafafa"];
+    SRV [label="G04-SRV-INFRA 172.27.8.130\nDHCP ×8 + DNS\nG04-SRV-GEST 172.27.8.131\nSyslog + SNMP + backup NTP", fillcolor="#f6e6f7"];
+    H_ADM [label="44 hosts  VLAN 10\n18 hosts  VLAN 20\nPC-IT  172.27.8.110 (static)", shape=box, style="rounded,dashed", fillcolor="#fafafa"];
     H_RD  [label="35 labs  VLAN 30\n22 instruments  VLAN 40", shape=box, style="rounded,dashed", fillcolor="#fafafa"];
     H_PROD[label="30 sensors  VLAN 60\n15 supervision  VLAN 50", shape=box, style="rounded,dashed", fillcolor="#fafafa"];
     H_ENT [label="20 scanners  VLAN 80\n12 office  VLAN 70", shape=box, style="rounded,dashed", fillcolor="#fafafa"];

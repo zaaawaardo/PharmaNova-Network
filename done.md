@@ -37,7 +37,7 @@ and the two real servers:
 
 | Server | Address | Role |
 |---|---|---|
-| G04-SRV-INFRA | 172.27.8.130 | the only DHCP server (9 pools) + DNS zone `pharmanova.dz` |
+| G04-SRV-INFRA | 172.27.8.130 | the only DHCP server (8 pools, V99 mgmt static) + DNS zone `pharmanova.dz` |
 | G04-SRV-GEST | 172.27.8.131 | Syslog collector, SNMP manager (MIB Browser), fallback NTP |
 
 Because both servers sit in one VLAN, every other VLAN on the campus routes to VLAN 90 for a lease
@@ -250,8 +250,8 @@ and that the platform refused the explicit line.
 |---|---|---|
 | NTP-EXT (provider) | manual reference | 1 |
 | R-ADM | 198.51.100.123 | 2 |
-| every other router/switch | 172.27.8.97 primary, 172.27.8.131 second | 3 |
-| SRV-GEST (fallback) | NTP service on, clock aligned with NTP-EXT | not asserted |
+| every other router/switch | 172.27.8.97 (primary; `.131` fallback intended but PT 9 kept one server — D6) | 3 when synced |
+| SRV-GEST (fallback) | NTP service on, clock aligned with NTP-EXT | not asserted as stratum |
 
 R-ADM is the single campus reference, as §3.5/§4.1 require: one reference, one offset, one device
 depending on the provider link, one address to audit. Every other device lists `172.27.8.131`
@@ -530,7 +530,7 @@ point-to-point link and the config now states it explicitly (correction #7: the 
 
 Cabling: SRV-INFRA on SW-ADM4 Fa0/15, SRV-GEST Fa0/16, PC-IT on SW-ADM5 Fa0/1, NTP-EXT on ISP G0/0.
 
-### 7.1 SRV-INFRA — DHCP (9 pools) + DNS
+### 7.1 SRV-INFRA — DHCP (8 pools) + DNS
 
 Services → DHCP → On. Pool name `serverPool` is pre-set in PT — delete it, then add:
 
@@ -586,13 +586,13 @@ performed — the community is read-only (D8).
 IP `198.51.100.123/29`, gateway `198.51.100.121`. Services → NTP → On, clock set to the lab date.
 This is stratum 1; R-ADM is its client; every other device points at R-ADM.
 
-### 7.4 The nine hosts (8 DHCP + 1 static)
+### 7.4 The 9 campus hosts (8 DHCP + 1 static)
 
-One representative host per user VLAN, all **DHCP**:
+One representative host per VLAN 10/20/30/40/50/60/70/80/99 (8 DHCP + PC-IT static):
 
 | Host | Switch port | VLAN | Observed lease |
 |---|---|---|---|
-| G04-PC-IT | SW-ADM5 Fa0/1 | 99 | 172.27.8.112 (.111–.126) |
+| G04-PC-IT | SW-ADM5 Fa0/1 | 99 | 172.27.8.110 (static, mgmt) |
 | G04-PC-ADM10 | SW-ADM2 Fa0/1 | 10 | 172.27.8.3 |
 | G04-PC-QA20 | SW-ADM3 Fa0/21 | 20 | 172.27.8.67 |
 | G04-PC-RD30 | SW-RD2 Fa0/1 | 30 | 172.27.9.2 |
@@ -849,7 +849,7 @@ uses, which is the point: one address per device, never a lease.
 | V2 | `show ntp status`, `show clock` on routers and switches | synchronized; R-ADM 2, others 3 | **partial** — PT serves stratum 1 and the peer is selected (reach 377) but the client does not converge; see §11.3 | screenshot to take |
 | V3 | MIB Browser GET from SRV-GEST on router + switch | sysName, sysUpTime, ifOperStatus answer | SNMP RO applied on all 25 devices | screenshot to take |
 | V4 | `show ip ospf neighbor`, `show ip ospf interface` | 8 FULL, MD5 active | **8/8 FULL verified** | `pt_read_ospf` output; screenshot to take |
-| V5 | DHCP lease on a host per building | lease in the right subnet, DNS .130 | **9/9 hosts leased** | `ipconfig` output; screenshot to take |
+| V5 | DHCP lease on a host per building | lease in the right subnet, DNS .130 | **8/8 DHCP hosts leased (PC-IT static .110, V99 has no pool)** | `ipconfig` output; screenshot to take |
 | V6 | SSH from VLAN 99, Telnet attempt, `show running-config` | SSH works, Telnet refused, no clear text | SSH v2 enabled on all devices | screenshot to take |
 | P2 | shut the warehouse serial link | ifOperStatus down + three Syslog lines in order | syslog path proven with three sources | run live for the video |
 | P3 | remove `ip default-gateway` on a production switch | NTP and monitoring lost, device still answers inside its subnet | not run | run live for the video |
@@ -857,7 +857,42 @@ uses, which is the point: one address per device, never a lease.
 `Obtained` stays empty until the command has actually been run in front of the camera — an invented
 row is the fastest way to lose the criterion, and the teacher may re-run any of them live.
 
-### 10.9 Assembly of the group report PDF
+### 10.9 R&D (Sifi Ahmed Chafie) — content from master config (owner to validate)
+
+**Building.** R&D (`172.27.9.0/24`), router `G04-R-RD` (2911), 5 switches `G04-SW-RD1..RD5` (2960-24TT).
+VLAN 30 RD-LABS `172.27.9.0/26` gw `.1` (35 devices), VLAN 40 RD-INSTR `172.27.9.64/27` gw `.65` (22 devices), local mgmt `172.27.9.96/28` gw `.97` (D1), switch SVIs `.98-.102`.
+
+**Links.** G0/1 `172.27.11.130/30` <-> R-ADM `.129`; G0/2 `172.27.11.133/30` <-> R-PROD `.134`. OSPF area 0, router-id `2.2.2.2`, MD5 key id 1, `point-to-point` on transits, LANs passive.
+
+**Config/evidence (measured 14 Dec 2026).** NTP set to `172.27.8.97` (D6; PT keeps one server). Switches SW-RD1..RD5 saved (`write memory` OK). SNMP RO configured; ACL-bound SNMP form rejected by PT 9 (see §11.0). CDP off on host/access ports, on infrastructure links.
+
+**P1 (owner).** Change OSPF key on R-RD link to break adjacency, observe neighbour loss/reroute around triangle, restore key — capture `show ip ospf neighbor` before/during/after.
+
+**Questions to lead (per part cards/corrections):** Q2, Q7 (and be ready for all Q1–Q12).
+
+### 10.10 Production (Lamari Abd Rezak) — content from master config / part card
+
+**Building.** Production (`172.27.10.0/24`), router `G04-R-PROD` (2911, HWIC-2T), switches `G04-SW-PROD1..PROD5`.
+VLAN 60 CLEANROOM `172.27.10.0/26` gw `.1` (30), VLAN 50 PROD-SUP `172.27.10.64/27` gw `.65` (15), local mgmt `172.27.10.96/28` gw `.97` (D1), SVIs `.98-.102`.
+
+**Links.** G0/1 `172.27.11.134/30` <-> R-RD `.133`; G0/2 `172.27.11.137/30` <-> R-ADM `.138`; S0/0/0 `172.27.11.141/30` <-> R-ENT `.142` (DCE, PPP/CHAP, clock 64000). OSPF rid `3.3.3.3`, area 0 MD5, point-to-point.
+
+**Proofs to capture.** V4 three FULL adjacencies; serial up/up + CHAP; V5 lease in PROD VLAN; P2 warehouse link cut (serial down, adjacency lost, route withdrawn, Syslog order). P3 remove `ip default-gateway 172.27.10.97` on a PROD switch.
+
+**Questions to lead:** Q5, Q8, Q12 (per errata/corrections mapping).
+
+### 10.11 Warehouse (Kelanemer Marouane) — content from master config / part card
+
+**Building.** Réghaïa warehouse (`172.27.11.0/24`), router `G04-R-ENT` (2911, HWIC-2T), switches `G04-SW-ENT1..ENT5`.
+VLAN 80 WH-SCANNERS `172.27.11.0/27` gw `.1` (20), VLAN 70 WH-OFFICE `172.27.11.32/27` gw `.33` (12), local mgmt `172.27.11.64/28` gw `.65` (D1), SVIs `.66-.70`.
+
+**Link.** S0/0/0 `172.27.11.142/30` <-> R-PROD `.141` (DTE, PPP/CHAP). Single path, no backup. OSPF rid `4.4.4.4`, area 0 MD5, point-to-point; passive on LANs.
+
+**Proofs to capture.** V3 SNMP GET (sysName/sysUpTime/ifOperStatus) from SRV-GEST to R-ENT/warehouse switch; V5 lease via relay; P2 link cut shows ifOperStatus down + Syslog; P3 gateway removal on PROD switch (per brief) / local diagnosis.
+
+**Questions to lead:** Q3, Q6, Q9 (per errata/corrections mapping).
+
+### 10.12 Assembly of the group report PDF
 
 Target file: `G04_Subject14_Report.pdf`. Cover page: Group 04 · class group 3 · four full names.
 Every heading below needs content — the brief says a heading with nothing under it earns nothing.
@@ -911,7 +946,7 @@ Applied against the live `packet-tracer/G04_Subject14.pkt` (PT MCP) and saved to
 - **#7 OSPF p2p wording:** kept the p2p fix; corrected the inaccurate 2WAY/EXSTART explanation.
 - **#8 PT version:** confirm PT 8.x acceptance with teacher (file saved with PT 9.0.1).
 
-Not changed (needs manual/teacher): screenshots V1–V6/P1–P3, report PDF, video, repo privacy/key rotation.
+**End-state of the PT deliverable (`packet-tracer/G04_Subject14.pkt`):** full Subject 14 network present (5 routers/20 switches/3 servers/9 hosts, 37 links), OSPF 8/8 FULL verified earlier, 8 DHCP pools (V99 removed) + 11 DNS records, Syslog/NTP/SNMP-RO/SSH configured, all 25 IOS devices saved, PC-IT static `172.27.8.110`. Remaining (human/teacher, cannot be fabricated): V1–V6/P1–P3 screenshots, report PDF, video, repo privacy + secret rotation (corr. #3), PT 8.x acceptance (corr. #8).
 
 ### 11.1 Screenshots (the only deliverable that cannot be produced headless)
 

@@ -22,6 +22,9 @@
 !      synchronises (measured, see report page).
 !  C2  SNMP: the community has no ACL, so any host that knows it can read
 !      R-RD. The brief (§3.5) says SNMP reads come from SRV-GEST: ACL 20.
+!      NOTE (measured 14 Dec 2026, PT 9): `snmp-server community <RO> RO 20`
+!      is rejected on 2911/2960 in this PT image (% Invalid input detected).
+!      Keep SNMP RO (no RW); document the PT limitation in the report.
 !  C3  Switches: SW-RD1..RD5 had an EMPTY startup-config (never saved). A
 !      reload would erase them. Same SNMP ACL, then copy run start on all.
 ! ===========================================================================
@@ -32,11 +35,13 @@ configure terminal
 ! C1 — time hierarchy: R-ADM primary, SRV-GEST fallback
 ntp server 172.27.8.97 prefer
 ntp server 172.27.8.131
-! C2 — only the monitoring station may read SNMP
-access-list 20 remark SNMP read only from SRV-GEST
-access-list 20 permit host 172.27.8.131
-no snmp-server community <RO> RO
-snmp-server community <RO> RO 20
+! C2 — intended SNMP restriction (PT 9 rejects ACL-bound community form)
+! access-list 20 remark SNMP read only from SRV-GEST
+! access-list 20 permit host 172.27.8.131
+! no snmp-server community <RO> RO
+! snmp-server community <RO> RO 20   <- REJECTED by PT 9 (measured)
+! Actual PT-safe config:
+snmp-server community <RO> RO
 end
 copy running-config startup-config
 
@@ -44,11 +49,9 @@ copy running-config startup-config
 enable
 configure terminal
 ntp server 172.27.8.97
-ntp server 172.27.8.131
-access-list 20 remark SNMP read only from SRV-GEST
-access-list 20 permit host 172.27.8.131
-no snmp-server community <RO> RO
-snmp-server community <RO> RO 20
+! ntp server 172.27.8.131   (fallback intended; PT 9 kept one server)
+! SNMP ACL-bound form rejected by PT 9 (measured) - keep RO:
+snmp-server community <RO> RO
 end
 copy running-config startup-config
 

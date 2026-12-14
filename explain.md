@@ -218,14 +218,14 @@ NTP from it. That is intended behaviour and is demonstrated in the video rather 
 
 | Service | Where | Design point |
 |---|---|---|
-| DHCP | SRV-INFRA `172.27.8.130` | 9 pools, one per user VLAN (VLAN 90 has none — servers are static); every LAN sub-interface has `ip helper-address`; **no pool on any router** |
+| DHCP | SRV-INFRA `172.27.8.130` | 8 pools, one per user VLAN (V10/20/30/40/50/60/70/80; V99 mgmt static, VLAN 90 static) ; every LAN sub-interface has `ip helper-address`; **no pool on any router** |
 | DNS | SRV-INFRA | zone `pharmanova.dz`, 11 A records (4 routers, 5 ADM switches, 2 servers) |
-| NTP | hierarchy | NTP-EXT stratum 1 → R-ADM stratum 2 → every other device stratum 3 with `.97` primary and `.131` fallback |
+| NTP | hierarchy | NTP-EXT stratum 1 → R-ADM stratum 2 → every other device points to `.97` (stratum 3 when synced; `.131` fallback intended but PT 9 keeps one server — D6) |
 | Syslog | SRV-GEST `172.27.8.131` | every device sends there; stamps carry milliseconds (`12.13.2026 08:39:15.095 PM`) |
 | SNMP | every router/switch | **read-only** community only; GET is UDP 161, traps 162; no SET is ever performed |
 
 The DHCP lease detail that matters when the file is reopened: **Packet Tracer does not persist leases
-in `.pkt`**. Pools and relays survive; the nine hosts show `0.0.0.0` until `ipconfig /renew` is run
+in `.pkt`**. Pools and relays survive; the 8 DHCP hosts show `0.0.0.0` until `ipconfig /renew` is run (PC-IT is static)
 once per host. Same behaviour as a real client after a power cycle.
 
 ---
